@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN SQL Dojo — learn SQL by doing, in simple words</title>
+<meta name="description" content="Free offline SQL trainer with a real little SQL engine in the page: 16 levels on a sample shop database, a free playground, plain-words query explainer, cheat sheet and quiz. SELECT, WHERE, JOIN, GROUP BY, aggregates — checked against true results.">
+<style>
+  :root{
+    --bg:#0b1220; --card:#131c30; --card2:#0f1729; --line:#26355a;
+    --ink:#e8eefb; --muted:#9db0d0; --green:#4cc38a; --amber:#f5b84c;
+    --pink:#f27ea9; --blue:#5aa9e6; --red:#ef6f6f; --violet:#b18cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+  header{padding:28px 0 8px}
+  .brand{color:var(--blue);font-weight:700;letter-spacing:.14em;font-size:13px}
+  h1{font-size:clamp(28px,5vw,42px);margin:6px 0 8px;line-height:1.15}
+  .sub{color:var(--muted);max-width:780px;font-size:17px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);
+    background:var(--card);padding:7px 13px;border-radius:999px;font-size:14px}
+  nav a:hover{border-color:var(--blue)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:22px;margin:22px 0}
+  h2{margin:0 0 6px;font-size:23px}
+  h3{margin:18px 0 6px;font-size:17px}
+  .plain{color:var(--muted);max-width:840px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+  textarea{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.5;min-height:96px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+  textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+  button{background:var(--card2);color:var(--ink);border:1px solid var(--line);
+    border-radius:999px;padding:8px 15px;font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#081527;font-weight:700}
+  button.done{border-color:var(--green);color:var(--green)}
+  button.current{background:var(--blue);border-color:var(--blue);color:#081527;font-weight:700}
+  .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .answer{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;overflow-x:auto}
+  .big{font-size:clamp(19px,3.2vw,25px);font-weight:750;line-height:1.3}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--blue);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .null{color:var(--pink);font-style:italic}
+  code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+    font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .warn{border-left:4px solid var(--amber);padding:8px 14px;background:rgba(245,184,76,.08);
+    border-radius:0 10px 10px 0;margin-top:12px;color:#f3d9a4}
+  .good{border-left:4px solid var(--green);padding:8px 14px;background:rgba(76,195,138,.08);
+    border-radius:0 10px 10px 0;margin-top:12px;color:#bfe9d2}
+  .bad{border-left:4px solid var(--red);padding:8px 14px;background:rgba(239,111,111,.08);
+    border-radius:0 10px 10px 0;margin-top:12px;color:#f6caca}
+  ol.steps{margin:10px 0 2px;padding-left:22px;color:var(--muted)}
+  ol.steps li{margin:5px 0}
+  ol.steps b{color:var(--ink)}
+  .schema{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .schema h3{margin:0 0 4px;color:var(--amber);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .schema p{margin:0 0 8px;color:var(--muted);font-size:14.5px}
+  .learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+  .learn-card{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .learn-card h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
+  .learn-card p{margin:0;color:var(--muted);font-size:15px}
+  .quiz-q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  .quiz-q p{margin:0 0 10px;font-weight:650}
+  .quiz-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .quiz-opts button.right{background:var(--green);border-color:var(--green);color:#06251a;font-weight:700}
+  .quiz-opts button.wrong{background:var(--red);border-color:var(--red);color:#2b0a0a;font-weight:700}
+  .why{color:var(--muted);margin-top:10px;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px;background:var(--card)}
+  .chip b{color:var(--blue)}
+  footer{color:var(--muted);text-align:center;padding:26px 0 6px;font-size:14px}
+  footer a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">ADIN · DATA IN SIMPLE WORDS</div>
+  <h1>SQL Dojo</h1>
+  <p class="sub">Almost every app keeps its facts in tables, and SQL is how you ask those
+  tables questions. This dojo has a real little SQL engine inside the page — you type a
+  query, it truly runs it on a sample shop database, and 16 levels check your answer
+  against the true result. No account, works offline.</p>
+  <nav>
+    <a href="#tables">The tables</a><a href="#playground">Playground</a>
+    <a href="#levels">16 levels</a><a href="#cheat">Cheat sheet</a>
+    <a href="#learn">Learn</a><a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<section id="tables">
+  <h2>The sample shop</h2>
+  <p class="plain">Three tables. A table is like a spreadsheet: columns are the kinds of
+  facts, rows are the things. <code>orders.customer_id</code> points at
+  <code>customers.id</code> — that pointing is what <code>JOIN</code> uses later.
+  Prices are plain numbers (think Afghani or dollars — the maths is the same).</p>
+  <div class="grid" id="schema-grid"></div>
+</section>
+
+<section id="playground">
+  <h2>Playground — ask anything</h2>
+  <p class="plain">Type a <code>SELECT</code> query and press Run. The engine supports
+  <code>WHERE</code>, <code>AND/OR/NOT</code>, <code>IN</code>, <code>BETWEEN</code>,
+  <code>LIKE</code>, <code>JOIN</code> and <code>LEFT JOIN</code>, <code>GROUP BY</code>,
+  <code>HAVING</code>, <code>COUNT/SUM/AVG/MIN/MAX</code>, <code>DISTINCT</code>,
+  <code>ORDER BY</code>, <code>LIMIT</code>, maths, <code>CASE WHEN</code> and a few
+  text functions. Only reading is allowed here — <code>DELETE</code> and friends are
+  refused, on purpose.</p>
+  <div class="rowbtns" id="example-btns"></div>
+  <textarea id="play-sql" spellcheck="false">SELECT category, COUNT(*) AS products, AVG(price) AS avg_price
+FROM products
+GROUP BY category
+ORDER BY avg_price DESC</textarea>
+  <div class="rowbtns">
+    <button class="primary" onclick="runPlayground()">▶ Run query</button>
+    <button onclick="explainPlayground()">Explain it in simple words</button>
+  </div>
+  <div id="play-out"></div>
+</section>
+
+<section id="levels">
+  <h2>16 levels — belt by belt</h2>
+  <p class="plain">Each level is one real question about the shop. Write the query,
+  press Check — your result table must match the true answer. Any correct query passes,
+  not just one exact text. Progress is saved in your browser.</p>
+  <div class="chips" id="belt-line"></div>
+  <div class="rowbtns" id="level-btns"></div>
+  <div id="level-task"></div>
+  <textarea id="level-sql" spellcheck="false" placeholder="Write your SELECT query here…"></textarea>
+  <div class="rowbtns">
+    <button class="primary" onclick="checkLevel()">✓ Check my answer</button>
+    <button onclick="runLevel()">▶ Just run it</button>
+    <button onclick="showHint()">Hint</button>
+    <button onclick="showSolution()">Show one solution</button>
+  </div>
+  <div id="level-out"></div>
+</section>
+
+<section id="cheat">
+  <h2>Cheat sheet</h2>
+  <p class="plain">The order you <b>write</b> SQL is not the order the computer
+  <b>does</b> it. Remember the doing order and most SQL confusion disappears.</p>
+  <div id="cheat-box"></div>
+</section>
+
+<section id="learn">
+  <h2>Learn — the ideas in simple words</h2>
+  <div class="learn-grid" id="learn-grid"></div>
+</section>
+
+<section id="quiz">
+  <h2>Quick quiz</h2>
+  <p class="plain" id="quiz-score">Answered 0 / 8</p>
+  <div id="quiz-box"></div>
+</section>
+
+<footer>
+  Built by ADIN — <a href="https://adin-company.netlify.app">adin-company.netlify.app</a><br>
+  A teaching engine, not a full database: it covers the everyday SELECT core honestly
+  and refuses the rest in plain words.
+</footer>
+</div>
+
+<script>
+// CORE-START
+"use strict";
+// ---------- sample data ----------
+const TABLES = {
+  products: {
+    about: "What the shop sells. price is per one item, stock is how many sit on the shelf.",
+    columns: ["id", "name", "category", "price", "stock"],
+    rows: [
+      [1, "Notebook", "Stationery", 120, 40],
+      [2, "Pen", "Stationery", 30, 200],
+      [3, "Tea", "Drink", 250, 25],
+      [4, "Coffee", "Drink", 600, 12],
+      [5, "Rice 5kg", "Food", 450, 30],
+      [6, "Sugar 1kg", "Food", 90, 60],
+      [7, "Soap", "Home", 80, 45],
+      [8, "Shampoo", "Home", 350, 0],
+      [9, "Phone Charger", "Tech", 700, 15],
+      [10, "USB Cable", "Tech", 200, 50],
+      [11, "Honey", "Food", 800, 8],
+      [12, "Juice", "Drink", 150, 0]
+    ]
+  },
+  customers: {
+    about: "Who buys. Fatima joined but has not ordered yet — remember her for LEFT JOIN.",
+    columns: ["id", "name", "city", "joined"],
+    rows: [
+      [1, "Sara", "Kabul", "2024-01-15"],
+      [2, "Ahmad", "Herat", "2024-03-02"],
+      [3, "Maryam", "Kabul", "2023-11-20"],
+      [4, "Omar", "Kandahar", "2025-01-05"],
+      [5, "Laila", "Kabul", "2025-02-14"],
+      [6, "Yusuf", "Mazar", "2024-06-30"],
+      [7, "Noor", "Herat", "2025-03-01"],
+      [8, "Bilal", "Kabul", "2023-08-19"],
+      [9, "Fatima", "Jalalabad", "2025-04-01"]
+    ]
+  },
+  orders: {
+    about: "Each row is one purchase: who (customer_id), what (product_id), how many (qty).",
+    columns: ["id", "customer_id", "product_id", "qty", "ordered_on"],
+    rows: [
+      [1, 1, 3, 2, "2025-11-01"], [2, 1, 6, 1, "2025-11-03"],
+      [3, 2, 9, 1, "2025-11-05"], [4, 3, 5, 2, "2025-11-06"],
+      [5, 3, 1, 3, "2025-11-07"], [6, 4, 4, 1, "2025-11-09"],
+      [7, 5, 7, 4, "2025-11-10"], [8, 6, 10, 2, "2025-11-12"],
+      [9, 7, 3, 1, "2025-11-13"], [10, 8, 11, 1, "2025-11-15"],
+      [11, 2, 2, 10, "2025-11-16"], [12, 5, 1, 2, "2025-11-18"],
+      [13, 1, 10, 1, "2025-11-20"], [14, 3, 3, 2, "2025-11-21"],
+      [15, 6, 5, 1, "2025-11-22"], [16, 7, 7, 2, "2025-11-24"]
+    ]
+  }
+};
+
+const KEYWORDS = new Set(["SELECT","FROM","WHERE","GROUP","BY","HAVING","ORDER","LIMIT",
+  "OFFSET","JOIN","LEFT","INNER","ON","AS","AND","OR","NOT","IN","BETWEEN","LIKE","IS",
+  "NULL","DISTINCT","ASC","DESC","CASE","WHEN","THEN","ELSE","END","TRUE","FALSE"]);
+const AGGREGATES = new Set(["COUNT","SUM","AVG","MIN","MAX"]);
+const SCALARS = new Set(["UPPER","LOWER","LENGTH","ABS","ROUND","COALESCE"]);
+
+// ---------- tokenizer ----------
+function tokenize(sql) {
+  const toks = [];
+  let i = 0;
+  while (i < sql.length) {
+    const c = sql[i];
+    if (c === " " || c === "\t" || c === "\n" || c === "\r") { i++; continue; }
+    if (c === "-" && sql[i + 1] === "-") { while (i < sql.length && sql[i] !== "\n") i++; continue; }
+    if (c === "'") {
+      let j = i + 1, s = "";
+      while (j < sql.length) {
+        if (sql[j] === "'") {
+          if (sql[j + 1] === "'") { s += "'"; j += 2; }
+          else { j++; break; }
+        } else { s += sql[j]; j++; }
+      }
+      if (j > sql.length || sql[j - 1] !== "'")
+        throw new Error("A text value is missing its closing quote '. Text goes in single quotes, like 'Kabul'.");
+      toks.push({ t: "string", v: s, pos: i }); i = j; continue;
+    }
+    if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(sql[i + 1] || ""))) {
+      let j = i;
+      while (j < sql.length && /[0-9.]/.test(sql[j])) j++;
+      const txt = sql.slice(i, j);
+      if ((txt.match(/\./g) || []).length > 1)
+        throw new Error("'" + txt + "' is not a number I understand.");
+      toks.push({ t: "number", v: parseFloat(txt), pos: i }); i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i;
+      while (j < sql.length && /[A-Za-z0-9_]/.test(sql[j])) j++;
+      const w = sql.slice(i, j);
+      toks.push({ t: "word", v: w, up: w.toUpperCase(), pos: i }); i = j; continue;
+    }
+    const two = sql.slice(i, i + 2);
+    if (["<=", ">=", "<>", "!=", "||"].includes(two)) {
+      toks.push({ t: "op", v: two, pos: i }); i += 2; continue;
+    }
+    if ("=<>+-*/%(),.;".includes(c)) {
+      toks.push({ t: "op", v: c, pos: i }); i++; continue;
+    }
+    throw new Error("I do not know the character '" + c + "'.");
+  }
+  toks.push({ t: "end", v: "(end)", pos: sql.length });
+  return toks;
+}
+
+// ---------- parser ----------
+function parseQuery(sql) {
+  if (typeof sql !== "string" || !sql.trim())
+    throw new Error("Write a query first — start with SELECT.");
+  const toks = tokenize(sql);
+  let p = 0;
+  const peek = () => toks[p];
+  const next = () => toks[p++];
+  const isKw = (tok, kw) => tok.t === "word" && tok.up === kw;
+  const acceptKw = kw => { if (isKw(peek(), kw)) { p++; return true; } return false; };
+  const expectKw = kw => {
+    if (!acceptKw(kw))
+      throw new Error("I expected " + kw + " but found '" + peek().v + "'.");
+  };
+  const acceptOp = op => {
+    if (peek().t === "op" && peek().v === op) { p++; return true; } return false;
+  };
+  const expectOp = op => {
+    if (!acceptOp(op))
+      throw new Error("I expected '" + op + "' but found '" + peek().v + "'.");
+  };
+
+  const first = peek();
+  if (first.t === "word" && ["INSERT","UPDATE","DELETE","DROP","CREATE","ALTER","TRUNCATE"].includes(first.up))
+    throw new Error(first.up + " changes data. This dojo is read-only — only SELECT questions are allowed, so you can practise safely.");
+  expectKw("SELECT");
+  const distinct = acceptKw("DISTINCT");
+
+  function parseSelectList() {
+    const items = [];
+    for (;;) {
+      if (acceptOp("*")) { items.push({ kind: "star", table: null }); }
+      else if (peek().t === "word" && toks[p + 1] && toks[p + 1].v === "." &&
+               toks[p + 2] && toks[p + 2].v === "*") {
+        items.push({ kind: "star", table: next().v.toLowerCase() });
+        next(); next();
+      } else {
+        const expr = parseExpr();
+        let alias = null;
+        if (acceptKw("AS")) {
+          const a = next();
+          if (a.t !== "word") throw new Error("After AS I expected a name, like AS total.");
+          alias = a.v;
+        } else if (peek().t === "word" && !KEYWORDS.has(peek().up)) {
+          alias = next().v;
+        }
+        items.push({ kind: "expr", expr, alias });
+      }
+      if (!acceptOp(",")) break;
+    }
+    return items;
+  }
+
+  function parseTableRef() {
+    const nameTok = next();
+    if (nameTok.t !== "word" || KEYWORDS.has(nameTok.up))
+      throw new Error("After FROM/JOIN I expected a table name (products, customers, orders) but found '" + nameTok.v + "'.");
+    let alias = null;
+    if (acceptKw("AS")) {
+      const a = next();
+      if (a.t !== "word") throw new Error("After AS I expected a short table name.");
+      alias = a.v.toLowerCase();
+    } else if (peek().t === "word" && !KEYWORDS.has(peek().up)) {
+      alias = next().v.toLowerCase();
+    }
+    return { table: nameTok.v.toLowerCase(), alias: alias || nameTok.v.toLowerCase() };
+  }
+
+  function parseExpr() { return parseOr(); }
+  function parseOr() {
+    let left = parseAnd();
+    while (acceptKw("OR")) left = { kind: "or", left, right: parseAnd() };
+    return left;
+  }
+  function parseAnd() {
+    let left = parseNot();
+    while (acceptKw("AND")) left = { kind: "and", left, right: parseNot() };
+    return left;
+  }
+  function parseNot() {
+    if (acceptKw("NOT")) return { kind: "not", expr: parseNot() };
+    return parseComparison();
+  }
+  function parseComparison() {
+    const left = parseAdditive();
+    const tok = peek();
+    if (tok.t === "op" && ["=","<>","!=","<","<=",">",">="].includes(tok.v)) {
+      next();
+      return { kind: "cmp", op: tok.v === "!=" ? "<>" : tok.v, left, right: parseAdditive() };
+    }
+    if (acceptKw("IS")) {
+      const neg = acceptKw("NOT");
+      expectKw("NULL");
+      return { kind: "isnull", expr: left, neg };
+    }
+    let neg = false;
+    if (isKw(peek(), "NOT") && toks[p + 1] &&
+        ["IN","BETWEEN","LIKE"].includes(toks[p + 1].up || "")) { next(); neg = true; }
+    if (acceptKw("IN")) {
+      expectOp("(");
+      const list = [];
+      if (!acceptOp(")")) {
+        for (;;) {
+          list.push(parseExpr());
+          if (acceptOp(",")) continue;
+          expectOp(")"); break;
+        }
+      }
+      return { kind: "in", expr: left, list, neg };
+    }
+    if (acceptKw("BETWEEN")) {
+      const lo = parseAdditive();
+      expectKw("AND");
+      const hi = parseAdditive();
+      return { kind: "between", expr: left, lo, hi, neg };
+    }
+    if (acceptKw("LIKE")) {
+      return { kind: "like", expr: left, pattern: parseAdditive(), neg };
+    }
+    if (neg) throw new Error("NOT here needs IN, BETWEEN or LIKE after it.");
+    return left;
+  }
+  function parseAdditive() {
+    let left = parseMultiplicative();
+    for (;;) {
+      const tok = peek();
+      if (tok.t === "op" && ["+", "-", "||"].includes(tok.v)) {
+        next();
+        left = { kind: "arith", op: tok.v, left, right: parseMultiplicative() };
+      } else return left;
+    }
+  }
+  function parseMultiplicative() {
+    let left = parseUnary();
+    for (;;) {
+      const tok = peek();
+      if (tok.t === "op" && ["*", "/", "%"].includes(tok.v)) {
+        next();
+        left = { kind: "arith", op: tok.v, left, right: parseUnary() };
+      } else return left;
+    }
+  }
+  function parseUnary() {
+    if (acceptOp("-")) return { kind: "neg", expr: parseUnary() };
+    if (acceptOp("+")) return parseUnary();
+    return parsePrimary();
+  }
+  function parsePrimary() {
+    const tok = next();
+    if (tok.t === "number") return { kind: "lit", value: tok.v };
+    if (tok.t === "string") return { kind: "lit", value: tok.v };
+    if (tok.t === "op" && tok.v === "(") {
+      const e = parseExpr();
+      expectOp(")");
+      return e;
+    }
+    if (tok.t === "word") {
+      if (tok.up === "NULL") return { kind: "lit", value: null };
+      if (tok.up === "TRUE") return { kind: "lit", value: true };
+      if (tok.up === "FALSE") return { kind: "lit", value: false };
+      if (tok.up === "CASE") {
+        const whens = [];
+        while (acceptKw("WHEN")) {
+          const cond = parseExpr();
+          expectKw("THEN");
+          whens.push({ cond, value: parseExpr() });
+        }
+        if (!whens.length) throw new Error("CASE needs at least one WHEN … THEN …");
+        let els = null;
+        if (acceptKw("ELSE")) els = parseExpr();
+        expectKw("END");
+        return { kind: "case", whens, els };
+      }
+      if (peek().t === "op" && peek().v === "(") {
+        next();
+        const fname = tok.up;
+        if (!AGGREGATES.has(fname) && !SCALARS.has(fname))
+          throw new Error("I do not know the function " + fname + "(). Known: COUNT, SUM, AVG, MIN, MAX, UPPER, LOWER, LENGTH, ABS, ROUND, COALESCE.");
+        if (AGGREGATES.has(fname) && acceptOp("*")) {
+          expectOp(")");
+          if (fname !== "COUNT") throw new Error("Only COUNT(*) can use *. " + fname + " needs a column, like " + fname + "(price).");
+          return { kind: "agg", fn: fname, arg: null, distinct: false };
+        }
+        const aggDistinct = AGGREGATES.has(fname) && acceptKw("DISTINCT");
+        const args = [];
+        if (!acceptOp(")")) {
+          for (;;) {
+            args.push(parseExpr());
+            if (acceptOp(",")) continue;
+            expectOp(")"); break;
+          }
+        }
+        if (AGGREGATES.has(fname)) {
+          if (args.length !== 1) throw new Error(fname + "() takes one column, like " + fname + "(price).");
+          return { kind: "agg", fn: fname, arg: args[0], distinct: aggDistinct };
+        }
+        return { kind: "func", fn: fname, args };
+      }
+      if (acceptOp(".")) {
+        const col = next();
+        if (col.t !== "word") throw new Error("After '" + tok.v + ".' I expected a column name.");
+        return { kind: "col", table: tok.v.toLowerCase(), name: col.v.toLowerCase() };
+      }
+      if (KEYWORDS.has(tok.up))
+        throw new Error("'" + tok.v + "' is a keyword, not a column. A column name was expected here.");
+      return { kind: "col", table: null, name: tok.v.toLowerCase() };
+    }
+    throw new Error("I did not expect '" + tok.v + "' here.");
+  }
+
+  const select = parseSelectList();
+  expectKw("FROM");
+  const from = parseTableRef();
+  const joins = [];
+  for (;;) {
+    let type = null;
+    if (acceptKw("LEFT")) { acceptKw("OUTER"); expectKw("JOIN"); type = "left"; }
+    else if (acceptKw("INNER")) { expectKw("JOIN"); type = "inner"; }
+    else if (acceptKw("JOIN")) type = "inner";
+    else break;
+    const ref = parseTableRef();
+    expectKw("ON");
+    joins.push({ type, ref, on: parseExpr() });
+  }
+  let where = null;
+  if (acceptKw("WHERE")) where = parseExpr();
+  let groupBy = [];
+  if (acceptKw("GROUP")) {
+    expectKw("BY");
+    for (;;) {
+      groupBy.push(parseExpr());
+      if (!acceptOp(",")) break;
+    }
+  }
+  let having = null;
+  if (acceptKw("HAVING")) having = parseExpr();
+  let orderBy = [];
+  if (acceptKw("ORDER")) {
+    expectKw("BY");
+    for (;;) {
+      const expr = parseExpr();
+      let dir = "asc";
+      if (acceptKw("DESC")) dir = "desc";
+      else acceptKw("ASC");
+      orderBy.push({ expr, dir });
+      if (!acceptOp(",")) break;
+    }
+  }
+  let limit = null, offset = 0;
+  if (acceptKw("LIMIT")) {
+    const n = next();
+    if (n.t !== "number" || n.v < 0 || Math.floor(n.v) !== n.v)
+      throw new Error("LIMIT needs a whole number, like LIMIT 5.");
+    limit = n.v;
+    if (acceptKw("OFFSET")) {
+      const m = next();
+      if (m.t !== "number" || m.v < 0 || Math.floor(m.v) !== m.v)
+        throw new Error("OFFSET needs a whole number, like OFFSET 5.");
+      offset = m.v;
+    }
+  }
+  acceptOp(";");
+  if (peek().t !== "end")
+    throw new Error("I understood the query up to '" + peek().v + "' and then got lost. Check the word order: SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT.");
+  return { distinct, select, from, joins, where, groupBy, having, orderBy, limit, offset };
+}
+
+// ---------- executor ----------
+function containsAgg(node) {
+  if (!node || typeof node !== "object") return false;
+  if (node.kind === "agg") return true;
+  for (const k of Object.keys(node)) {
+    const v = node[k];
+    if (Array.isArray(v)) { if (v.some(x => containsAgg(x && x.expr ? x.expr : x) || containsAgg(x && x.cond) || containsAgg(x && x.value))) return true; }
+    else if (v && typeof v === "object" && containsAgg(v)) return true;
+  }
+  return false;
+}
+function truthy(v) { return v === true || (typeof v === "number" && v !== 0); }
+function compareValues(a, b) {
+  // SQLite-like type order: NULL < number < text. Returns -1/0/1, or null if either is NULL.
+  if (a === null || a === undefined || b === null || b === undefined) return null;
+  const rank = v => (typeof v === "boolean" ? 1 : typeof v === "number" ? 1 : 2);
+  const ra = rank(a), rb = rank(b);
+  if (ra !== rb) return ra < rb ? -1 : 1;
+  const va = typeof a === "boolean" ? (a ? 1 : 0) : a;
+  const vb = typeof b === "boolean" ? (b ? 1 : 0) : b;
+  if (va < vb) return -1;
+  if (va > vb) return 1;
+  return 0;
+}
+function sortCompare(a, b) {
+  // For ORDER BY: NULLs first (SQLite default for ASC).
+  if (a === null || a === undefined) return (b === null || b === undefined) ? 0 : -1;
+  if (b === null || b === undefined) return 1;
+  return compareValues(a, b);
+}
+function likeMatch(value, pattern) {
+  if (value === null || pattern === null) return null;
+  const rx = String(pattern).split("").map(ch =>
+    ch === "%" ? ".*" : ch === "_" ? "." :
+    ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
+  return new RegExp("^" + rx + "$", "i").test(String(value));
+}
+function toNumber(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return v;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  const n = Number(v);
+  return Number.isNaN(n) ? null : n;
+}
+function resolveColumn(node, ctx) {
+  if (node.table) {
+    const key = node.table + "." + node.name;
+    if (!(key in ctx.row))
+      throw new Error("There is no column " + key + " in this query. Check the table name and spelling.");
+    return ctx.row[key];
+  }
+  const matches = ctx.schema.filter(s => s.col === node.name);
+  if (!matches.length)
+    throw new Error("There is no column called '" + node.name + "' here. Columns available: " +
+      ctx.schema.map(s => s.table + "." + s.col).join(", ") + ".");
+  if (matches.length > 1)
+    throw new Error("'" + node.name + "' exists in more than one table (" +
+      matches.map(m => m.table + "." + m.col).join(", ") + "). Write which one you mean.");
+  return ctx.row[matches[0].table + "." + matches[0].col];
+}
+function evalAgg(node, ctx) {
+  const rows = ctx.groupRows || [ctx.row];
+  if (node.fn === "COUNT" && !node.arg) return rows.length;
+  let vals = rows.map(r => evalExpr(node.arg, { row: r, schema: ctx.schema, groupRows: null }));
+  if (node.distinct) {
+    const seen = new Set(); const out = [];
+    for (const v of vals) { const k = JSON.stringify(v); if (!seen.has(k)) { seen.add(k); out.push(v); } }
+    vals = out;
+  }
+  const present = vals.filter(v => v !== null && v !== undefined);
+  if (node.fn === "COUNT") return present.length;
+  if (!present.length) return null;
+  if (node.fn === "SUM" || node.fn === "AVG") {
+    const nums = present.map(toNumber);
+    if (nums.some(n => n === null)) throw new Error(node.fn + "() needs numbers.");
+    const sum = nums.reduce((a, b) => a + b, 0);
+    return node.fn === "SUM" ? sum : sum / nums.length;
+  }
+  let best = present[0];
+  for (const v of present.slice(1)) {
+    const c = compareValues(v, best);
+    if ((node.fn === "MIN" && c < 0) || (node.fn === "MAX" && c > 0)) best = v;
+  }
+  return best;
+}
+function evalExpr(node, ctx) {
+  switch (node.kind) {
+    case "lit": return node.value;
+    case "col": return resolveColumn(node, ctx);
+    case "neg": { const v = toNumber(evalExpr(node.expr, ctx)); return v === null ? null : -v; }
+    case "not": {
+      const v = evalExpr(node.expr, ctx);
+      if (v === null) return null;
+      return !truthy(v);
+    }
+    case "and": {
+      const a = evalExpr(node.left, ctx), b = evalExpr(node.right, ctx);
+      if ((a !== null && !truthy(a)) || (b !== null && !truthy(b))) return false;
+      if (a === null || b === null) return null;
+      return true;
+    }
+    case "or": {
+      const a = evalExpr(node.left, ctx), b = evalExpr(node.right, ctx);
+      if (truthy(a) || truthy(b)) return true;
+      if (a === null || b === null) return null;
+      return false;
+    }
+    case "cmp": {
+      const c = compareValues(evalExpr(node.left, ctx), evalExpr(node.right, ctx));
+      if (c === null) return null;
+      return { "=": c === 0, "<>": c !== 0, "<": c < 0, "<=": c <= 0, ">": c > 0, ">=": c >= 0 }[node.op];
+    }
+    case "isnull": {
+      const v = evalExpr(node.expr, ctx);
+      return node.neg ? v !== null && v !== undefined : v === null || v === undefined;
+    }
+    case "in": {
+      const v = evalExpr(node.expr, ctx);
+      if (v === null) return null;
+      let sawNull = false;
+      for (const item of node.list) {
+        const iv = evalExpr(item, ctx);
+        if (iv === null) { sawNull = true; continue; }
+        if (compareValues(v, iv) === 0) return !node.neg;
+      }
+      if (sawNull) return null;
+      return !!node.neg;
+    }
+    case "between": {
+      const v = evalExpr(node.expr, ctx);
+      const lo = compareValues(v, evalExpr(node.lo, ctx));
+      const hi = compareValues(v, evalExpr(node.hi, ctx));
+      if (lo === null || hi === null) return null;
+      const inside = lo >= 0 && hi <= 0;
+      return node.neg ? !inside : inside;
+    }
+    case "like": {
+      const m = likeMatch(evalExpr(node.expr, ctx), evalExpr(node.pattern, ctx));
+      if (m === null) return null;
+      return node.neg ? !m : m;
+    }
+    case "arith": {
+      const a = evalExpr(node.left, ctx), b = evalExpr(node.right, ctx);
+      if (node.op === "||") {
+        if (a === null || b === null) return null;
+        return String(a) + String(b);
+      }
+      const na = toNumber(a), nb = toNumber(b);
+      if (na === null || nb === null) return null;
+      if (node.op === "+") return na + nb;
+      if (node.op === "-") return na - nb;
+      if (node.op === "*") return na * nb;
+      if (node.op === "/") return nb === 0 ? null : na / nb;
+      if (node.op === "%") return nb === 0 ? null : na % nb;
+      return null;
+    }
+    case "case": {
+      for (const w of node.whens)
+        if (truthy(evalExpr(w.cond, ctx))) return evalExpr(w.value, ctx);
+      return node.els ? evalExpr(node.els, ctx) : null;
+    }
+    case "agg": return evalAgg(node, ctx);
+    case "func": {
+      const args = node.args.map(a => evalExpr(a, ctx));
+      if (node.fn === "COALESCE") {
+        for (const a of args) if (a !== null && a !== undefined) return a;
+        return null;
+      }
+      if (args.some(a => a === null || a === undefined)) return null;
+      if (node.fn === "UPPER") return String(args[0]).toUpperCase();
+      if (node.fn === "LOWER") return String(args[0]).toLowerCase();
+      if (node.fn === "LENGTH") return String(args[0]).length;
+      if (node.fn === "ABS") { const n = toNumber(args[0]); return n === null ? null : Math.abs(n); }
+      if (node.fn === "ROUND") {
+        const n = toNumber(args[0]); if (n === null) return null;
+        const places = args.length > 1 ? (toNumber(args[1]) || 0) : 0;
+        const f = Math.pow(10, places);
+        return Math.round(n * f) / f;
+      }
+      return null;
+    }
+  }
+  throw new Error("Something in that expression is not supported.");
+}
+function exprLabel(node) {
+  switch (node.kind) {
+    case "col": return node.name;
+    case "agg": return node.fn.toLowerCase() + "(" + (node.arg ? exprLabel(node.arg) : "*") + ")";
+    case "func": return node.fn.toLowerCase() + "(" + node.args.map(exprLabel).join(", ") + ")";
+    case "lit": return String(node.value);
+    case "arith": return exprLabel(node.left) + node.op + exprLabel(node.right);
+    default: return "value";
+  }
+}
+function exprToString(node) {
+  switch (node.kind) {
+    case "lit":
+      if (node.value === null) return "NULL";
+      if (typeof node.value === "string") return "'" + node.value.replace(/'/g, "''") + "'";
+      return String(node.value);
+    case "col": return (node.table ? node.table + "." : "") + node.name;
+    case "cmp": return exprToString(node.left) + " " + node.op + " " + exprToString(node.right);
+    case "and": return "(" + exprToString(node.left) + " AND " + exprToString(node.right) + ")";
+    case "or": return "(" + exprToString(node.left) + " OR " + exprToString(node.right) + ")";
+    case "not": return "NOT " + exprToString(node.expr);
+    case "arith": return exprToString(node.left) + " " + node.op + " " + exprToString(node.right);
+    case "neg": return "-" + exprToString(node.expr);
+    case "isnull": return exprToString(node.expr) + (node.neg ? " IS NOT NULL" : " IS NULL");
+    case "in": return exprToString(node.expr) + (node.neg ? " NOT IN (" : " IN (") + node.list.map(exprToString).join(", ") + ")";
+    case "between": return exprToString(node.expr) + " BETWEEN " + exprToString(node.lo) + " AND " + exprToString(node.hi);
+    case "like": return exprToString(node.expr) + " LIKE " + exprToString(node.pattern);
+    case "agg": return node.fn + "(" + (node.distinct ? "DISTINCT " : "") + (node.arg ? exprToString(node.arg) : "*") + ")";
+    case "func": return node.fn + "(" + node.args.map(exprToString).join(", ") + ")";
+    case "case": return "CASE " + node.whens.map(w => "WHEN " + exprToString(w.cond) + " THEN " + exprToString(w.value)).join(" ") +
+      (node.els ? " ELSE " + exprToString(node.els) : "") + " END";
+    default: return "?";
+  }
+}
+
+function tableInstance(ref, tables) {
+  const t = tables[ref.table];
+  if (!t)
+    throw new Error("There is no table called '" + ref.table + "'. Tables here: " +
+      Object.keys(tables).join(", ") + ".");
+  const schema = t.columns.map(col => ({ table: ref.alias, col }));
+  const rows = t.rows.map(r => {
+    const o = {};
+    t.columns.forEach((col, i) => { o[ref.alias + "." + col] = r[i]; });
+    return o;
+  });
+  return { schema, rows };
+}
+
+function runQuery(sql, tables) {
+  tables = tables || TABLES;
+  const q = parseQuery(sql);
+  if (q.where && containsAgg(q.where))
+    throw new Error("COUNT/SUM/AVG belong in SELECT or HAVING, not WHERE. WHERE filters single rows before any counting happens.");
+  for (const j of q.joins)
+    if (containsAgg(j.on)) throw new Error("Aggregates like COUNT() cannot go in JOIN … ON.");
+
+  let { schema, rows } = tableInstance(q.from, tables);
+  const seenAliases = new Set([q.from.alias]);
+  for (const j of q.joins) {
+    if (seenAliases.has(j.ref.alias))
+      throw new Error("The name '" + j.ref.alias + "' is used for two tables. Give one a short alias, like FROM orders o JOIN customers c …");
+    seenAliases.add(j.ref.alias);
+    const right = tableInstance(j.ref, tables);
+    const joinedSchema = schema.concat(right.schema);
+    const out = [];
+    for (const l of rows) {
+      let matched = false;
+      for (const r of right.rows) {
+        const merged = Object.assign({}, l, r);
+        if (truthy(evalExpr(j.on, { row: merged, schema: joinedSchema, groupRows: null }))) {
+          out.push(merged); matched = true;
+        }
+      }
+      if (!matched && j.type === "left") {
+        const merged = Object.assign({}, l);
+        for (const s of right.schema) merged[s.table + "." + s.col] = null;
+        out.push(merged);
+      }
+    }
+    schema = joinedSchema; rows = out;
+  }
+
+  if (q.where)
+    rows = rows.filter(r => truthy(evalExpr(q.where, { row: r, schema, groupRows: null })));
+
+  const hasAgg = q.select.some(s => s.kind === "expr" && containsAgg(s.expr)) ||
+    (q.having && containsAgg(q.having)) ||
+    q.orderBy.some(o => containsAgg(o.expr));
+  let contexts;
+  if (q.groupBy.length || hasAgg || q.having) {
+    const groups = new Map();
+    for (const r of rows) {
+      const key = q.groupBy.length
+        ? JSON.stringify(q.groupBy.map(g => evalExpr(g, { row: r, schema, groupRows: null })))
+        : "all";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    }
+    if (!q.groupBy.length && !groups.size) groups.set("all", []);
+    contexts = Array.from(groups.values()).map(gr => ({
+      row: gr[0] || Object.fromEntries(schema.map(s => [s.table + "." + s.col, null])),
+      schema, groupRows: gr
+    }));
+    if (q.having)
+      contexts = contexts.filter(c => truthy(evalExpr(q.having, c)));
+  } else {
+    contexts = rows.map(r => ({ row: r, schema, groupRows: null }));
+  }
+
+  // Build output columns
+  const outCols = [];
+  for (const s of q.select) {
+    if (s.kind === "star") {
+      const cols = schema.filter(c => !s.table || c.table === s.table);
+      if (s.table && !cols.length)
+        throw new Error("There is no table or alias called '" + s.table + "' in this query.");
+      for (const c of cols)
+        outCols.push({ name: c.col, get: ctx => ctx.row[c.table + "." + c.col] });
+    } else {
+      outCols.push({
+        name: s.alias || exprLabel(s.expr),
+        get: ctx => evalExpr(s.expr, ctx)
+      });
+    }
+  }
+  let items = contexts.map(ctx => ({
+    ctx,
+    values: outCols.map(c => c.get(ctx))
+  }));
+
+  if (q.orderBy.length) {
+    const aliasIndex = new Map(outCols.map((c, i) => [c.name.toLowerCase(), i]));
+    const keys = q.orderBy.map(o => {
+      if (o.expr.kind === "lit" && typeof o.expr.value === "number") {
+        const idx = o.expr.value - 1;
+        if (idx < 0 || idx >= outCols.length)
+          throw new Error("ORDER BY " + o.expr.value + " — there are only " + outCols.length + " columns to sort by.");
+        return { get: item => item.values[idx], dir: o.dir };
+      }
+      if (o.expr.kind === "col" && !o.expr.table && aliasIndex.has(o.expr.name))
+        return { get: item => item.values[aliasIndex.get(o.expr.name)], dir: o.dir };
+      return { get: item => evalExpr(o.expr, item.ctx), dir: o.dir };
+    });
+    items = items.map((item, i) => ({ item, i })).sort((a, b) => {
+      for (const k of keys) {
+        const c = sortCompare(k.get(a.item), k.get(b.item));
+        if (c !== 0) return k.dir === "desc" ? -c : c;
+      }
+      return a.i - b.i;
+    }).map(x => x.item);
+  }
+
+  if (q.distinct) {
+    const seen = new Set();
+    items = items.filter(item => {
+      const k = JSON.stringify(item.values);
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+  }
+  if (q.limit !== null) items = items.slice(q.offset, q.offset + q.limit);
+  else if (q.offset) items = items.slice(q.offset);
+
+  return {
+    columns: outCols.map(c => c.name),
+    rows: items.map(i => i.values),
+    rowCount: items.length
+  };
+}
+
+function explainQuery(sql) {
+  const q = parseQuery(sql);
+  const steps = [];
+  steps.push({ title: "Start with the table", body: "Take every row of " + q.from.table +
+    (q.from.alias !== q.from.table ? " (short name " + q.from.alias + ")" : "") + "." });
+  for (const j of q.joins)
+    steps.push({ title: j.type === "left" ? "LEFT JOIN — attach, keep everyone" : "JOIN — attach matching rows",
+      body: "For each row so far, find rows in " + j.ref.table + " where " + exprToString(j.on) +
+        (j.type === "left"
+          ? ". Rows with no match stay, with NULL (empty) in the new columns."
+          : ". Rows with no match disappear.") });
+  if (q.where)
+    steps.push({ title: "WHERE — keep only rows that pass",
+      body: "Throw away every row where " + exprToString(q.where) + " is not true. NULL is not true, so those rows go too." });
+  if (q.groupBy.length)
+    steps.push({ title: "GROUP BY — make piles",
+      body: "Put rows with the same " + q.groupBy.map(exprToString).join(", ") +
+        " into one pile. From here each pile becomes one answer row." });
+  if (q.having)
+    steps.push({ title: "HAVING — filter the piles",
+      body: "Keep only piles where " + exprToString(q.having) + " is true. (WHERE filters rows, HAVING filters piles.)" });
+  steps.push({ title: "SELECT — choose what to show",
+    body: "Show " + q.select.map(s => s.kind === "star" ? "all columns" :
+      exprToString(s.expr) + (s.alias ? " (named " + s.alias + ")" : "")).join(", ") +
+      (q.distinct ? ", with duplicate rows removed (DISTINCT)" : "") + "." });
+  if (q.orderBy.length)
+    steps.push({ title: "ORDER BY — sort",
+      body: "Sort by " + q.orderBy.map(o => exprToString(o.expr) + (o.dir === "desc" ? " biggest first" : " smallest first")).join(", then ") + "." });
+  if (q.limit !== null)
+    steps.push({ title: "LIMIT — take only the first " + q.limit,
+      body: "After sorting, keep " + q.limit + " row" + (q.limit === 1 ? "" : "s") +
+        (q.offset ? ", skipping the first " + q.offset : "") + "." });
+  return steps;
+}
+
+// ---------- levels, learn cards, quiz ----------
+const CHALLENGES = [
+  { title: "See everything", belt: "White",
+    task: "Show every column and every row of the products table.",
+    hint: "SELECT * means all columns. FROM says which table.",
+    solution: "SELECT * FROM products", mustUse: ["SELECT", "FROM"] },
+  { title: "Pick columns", belt: "White",
+    task: "Show only the name and price of every product.",
+    hint: "List the columns you want, separated by commas, instead of *.",
+    solution: "SELECT name, price FROM products", mustUse: ["SELECT"] },
+  { title: "Filter with WHERE", belt: "White",
+    task: "Show name and price of products in the Drink category only.",
+    hint: "WHERE category = 'Drink' — text values go in single quotes.",
+    solution: "SELECT name, price FROM products WHERE category = 'Drink'", mustUse: ["WHERE"] },
+  { title: "Cheaper than 100", belt: "White",
+    task: "Show name and price of products that cost less than 100.",
+    hint: "WHERE price < 100. Numbers need no quotes.",
+    solution: "SELECT name, price FROM products WHERE price < 100", mustUse: ["WHERE"] },
+  { title: "Out of stock", belt: "Yellow",
+    task: "Show the name of every product whose stock is 0 — the shelf is empty.",
+    hint: "WHERE stock = 0.",
+    solution: "SELECT name FROM products WHERE stock = 0", mustUse: ["WHERE"] },
+  { title: "Customers from Kabul", belt: "Yellow",
+    task: "Show name and city of customers who live in Kabul.",
+    hint: "Same shape as level 3, different table: FROM customers.",
+    solution: "SELECT name, city FROM customers WHERE city = 'Kabul'", mustUse: ["WHERE"] },
+  { title: "Two conditions", belt: "Yellow",
+    task: "Show name and price of Food products that cost more than 200.",
+    hint: "Join two conditions with AND: both must be true.",
+    solution: "SELECT name, price FROM products WHERE category = 'Food' AND price > 200", mustUse: ["AND"] },
+  { title: "Pattern with LIKE", belt: "Yellow",
+    task: "Show the name of customers whose name starts with the letter M.",
+    hint: "LIKE 'M%' — % means 'anything after this'.",
+    solution: "SELECT name FROM customers WHERE name LIKE 'M%'", mustUse: ["LIKE"] },
+  { title: "Each city once", belt: "Green",
+    task: "Show each customer city exactly once — no repeats. One column: city.",
+    hint: "DISTINCT removes duplicate rows: SELECT DISTINCT city …",
+    solution: "SELECT DISTINCT city FROM customers", mustUse: ["DISTINCT"] },
+  { title: "Top 3 most expensive", belt: "Green",
+    task: "Show name and price of the 3 most expensive products, biggest price first.",
+    hint: "ORDER BY price DESC sorts biggest first, LIMIT 3 keeps three rows.",
+    solution: "SELECT name, price FROM products ORDER BY price DESC LIMIT 3",
+    mustUse: ["ORDER", "LIMIT"], orderMatters: true },
+  { title: "Count the products", belt: "Green",
+    task: "How many products does the shop sell? One column named total.",
+    hint: "COUNT(*) counts rows. Name it with AS total.",
+    solution: "SELECT COUNT(*) AS total FROM products", mustUse: ["COUNT"] },
+  { title: "Items on shelves", belt: "Green",
+    task: "How many items sit on the shelves in total? One column named items — add up the stock column.",
+    hint: "SUM(stock) adds a whole column into one number.",
+    solution: "SELECT SUM(stock) AS items FROM products", mustUse: ["SUM"] },
+  { title: "Products per category", belt: "Blue",
+    task: "For each category, show category and how many products it has, named n. Sort by category A to Z.",
+    hint: "GROUP BY category makes one pile per category; COUNT(*) counts each pile.",
+    solution: "SELECT category, COUNT(*) AS n FROM products GROUP BY category ORDER BY category",
+    mustUse: ["GROUP", "COUNT"], orderMatters: true },
+  { title: "Expensive categories", belt: "Blue",
+    task: "Show category and its average price named avg_price, but only categories whose average price is over 300.",
+    hint: "Filter piles with HAVING AVG(price) > 300 — WHERE cannot see averages.",
+    solution: "SELECT category, AVG(price) AS avg_price FROM products GROUP BY category HAVING AVG(price) > 300",
+    mustUse: ["GROUP", "HAVING", "AVG"] },
+  { title: "Who ordered what quantity", belt: "Blue",
+    task: "For every order, show the customer's name and the qty. You need two tables: orders knows customer_id, customers knows the name.",
+    hint: "FROM orders JOIN customers ON orders.customer_id = customers.id — then SELECT customers.name, orders.qty.",
+    solution: "SELECT customers.name, orders.qty FROM orders JOIN customers ON orders.customer_id = customers.id",
+    mustUse: ["JOIN"] },
+  { title: "Big orders, full story", belt: "Black",
+    task: "Show customer (name), product (name) and total (qty × price) for orders worth more than 500. Three tables this time.",
+    hint: "Join orders to customers AND to products. total is orders.qty * products.price; filter with the same maths in WHERE.",
+    solution: "SELECT customers.name AS customer, products.name AS product, orders.qty * products.price AS total FROM orders JOIN customers ON orders.customer_id = customers.id JOIN products ON orders.product_id = products.id WHERE orders.qty * products.price > 500",
+    mustUse: ["JOIN"] }
+];
+
+const EXAMPLES = [
+  { label: "Average price per category",
+    sql: "SELECT category, COUNT(*) AS products, AVG(price) AS avg_price\nFROM products\nGROUP BY category\nORDER BY avg_price DESC" },
+  { label: "Everyone, even no orders (LEFT JOIN)",
+    sql: "SELECT customers.name, COUNT(orders.id) AS orders_made\nFROM customers LEFT JOIN orders ON orders.customer_id = customers.id\nGROUP BY customers.name\nORDER BY orders_made DESC" },
+  { label: "Revenue per customer",
+    sql: "SELECT customers.name AS customer, SUM(orders.qty * products.price) AS spent\nFROM orders\nJOIN customers ON orders.customer_id = customers.id\nJOIN products ON orders.product_id = products.id\nGROUP BY customers.name\nORDER BY spent DESC" },
+  { label: "Stock health with CASE",
+    sql: "SELECT name, stock,\n  CASE WHEN stock = 0 THEN 'EMPTY'\n       WHEN stock < 15 THEN 'LOW'\n       ELSE 'OK' END AS shelf\nFROM products\nORDER BY stock" }
+];
+
+const LEARN = [
+  { title: "A table is a spreadsheet with rules",
+    body: "Columns are kinds of facts (name, price), rows are things (Tea, 250). Every row of products has the same columns — that sameness is what makes questions fast and safe." },
+  { title: "SELECT asks, it never changes",
+    body: "SELECT only reads. The changing words are INSERT, UPDATE and DELETE — this dojo refuses them, so you cannot break the sample shop while learning." },
+  { title: "WHERE filters rows, HAVING filters piles",
+    body: "WHERE runs before grouping, so it sees single rows and cannot use COUNT or AVG. HAVING runs after GROUP BY, so it filters whole piles. Mixing them up is the most common SQL mistake." },
+  { title: "The doing order is not the writing order",
+    body: "You write SELECT first, but the computer does FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. That is why WHERE cannot use a name you invented in SELECT with AS." },
+  { title: "JOIN glues tables by pointing",
+    body: "orders.customer_id points at customers.id. JOIN lines up rows where the pointing matches. A normal JOIN drops rows with no match; LEFT JOIN keeps them and fills the missing side with NULL." },
+  { title: "NULL means unknown, not zero",
+    body: "NULL is 'no value'. NULL = NULL is not true — it is unknown — so you test with IS NULL. COUNT(*) counts rows; COUNT(column) skips NULLs. Fatima's missing orders are NULLs, not zeros." },
+  { title: "Text in single quotes, always",
+    body: "WHERE city = 'Kabul'. Double quotes mean column names in standard SQL. And never glue user typing into a query as text — that is SQL injection, how real shops get robbed. Real code sends values separately (parameters)." },
+  { title: "Aggregates squash many rows into one",
+    body: "COUNT, SUM, AVG, MIN, MAX turn a pile of rows into one number. With GROUP BY you get one number per pile; without it, the whole table becomes one pile and one answer row." }
+];
+
+const QUIZ = [
+  { q: "Which clause filters single rows before any grouping?",
+    opts: ["HAVING", "WHERE", "ORDER BY"], answer: 1,
+    why: "WHERE runs early, row by row. HAVING filters groups after GROUP BY." },
+  { q: "What does SELECT DISTINCT city do?",
+    opts: ["Sorts the cities", "Removes duplicate city rows", "Counts the cities"], answer: 1,
+    why: "DISTINCT keeps each different row once. Sorting is ORDER BY; counting is COUNT." },
+  { q: "A customer has no orders. Which join still shows her?",
+    opts: ["JOIN", "LEFT JOIN", "Neither"], answer: 1,
+    why: "LEFT JOIN keeps every row from the left table and fills missing matches with NULL." },
+  { q: "How do you test for a missing value?",
+    opts: ["= NULL", "== NULL", "IS NULL"], answer: 2,
+    why: "NULL means unknown, so comparisons with it are unknown too. IS NULL is the test." },
+  { q: "In what order does the computer really work?",
+    opts: ["SELECT, then FROM, then WHERE", "FROM, WHERE, GROUP BY, SELECT, ORDER BY", "ORDER BY first"], answer: 1,
+    why: "FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT." },
+  { q: "COUNT(*) versus COUNT(orders.id) after a LEFT JOIN — difference?",
+    opts: ["None", "COUNT(*) also counts the NULL-filled rows", "COUNT(id) is faster only"], answer: 1,
+    why: "COUNT(column) skips NULLs, so a customer with no orders counts 0. COUNT(*) counts the row itself: 1." },
+  { q: "Which is the safe way to put a user's typed name into a query?",
+    opts: ["Glue it into the SQL text", "Send it as a separate parameter value", "Put it in double quotes"], answer: 1,
+    why: "Gluing text is SQL injection. Parameters keep the question and the value apart." },
+  { q: "LIMIT 3 without ORDER BY gives you…",
+    opts: ["The 3 biggest", "The 3 newest", "Any 3 rows — no promise which"], answer: 2,
+    why: "Without ORDER BY the database owes you no order. Sort first, then limit." }
+];
+
+function beltFor(doneCount) {
+  if (doneCount >= 16) return "Black belt — dojo complete";
+  if (doneCount >= 12) return "Blue belt road";
+  if (doneCount >= 8) return "Green belt road";
+  if (doneCount >= 4) return "Yellow belt road";
+  return "White belt road";
+}
+
+function valuesEqual(a, b) {
+  if (a === null || b === null) return a === b;
+  if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-9;
+  return String(a) === String(b);
+}
+function rowsEqual(a, b) {
+  return a.length === b.length && a.every((v, i) => valuesEqual(v, b[i]));
+}
+function checkChallenge(index, sql) {
+  const ch = CHALLENGES[index];
+  if (!ch) throw new Error("No such level.");
+  const words = new Set(tokenize(sql).filter(t => t.t === "word").map(t => t.up));
+  for (const need of ch.mustUse || [])
+    if (!words.has(need))
+      return { pass: false, message: "This level is for practising " + need +
+        " — your query does not use it yet. " + ch.hint };
+  let got;
+  try { got = runQuery(sql); }
+  catch (e) { return { pass: false, message: e.message }; }
+  const want = runQuery(ch.solution);
+  if (got.columns.length !== want.columns.length)
+    return { pass: false, message: "Your answer has " + got.columns.length +
+      " column(s); the question asks for " + want.columns.length +
+      " (" + want.columns.join(", ") + ")." };
+  const gotNames = got.columns.map(c => c.toLowerCase());
+  const wantNames = want.columns.map(c => c.toLowerCase());
+  if (gotNames.join("|") !== wantNames.join("|"))
+    return { pass: false, message: "Column names should be " + want.columns.join(", ") +
+      " — yours are " + got.columns.join(", ") + ". Use AS to name a column." };
+  if (got.rows.length !== want.rows.length)
+    return { pass: false, message: "Your query returned " + got.rows.length +
+      " row(s); the true answer has " + want.rows.length + ". Check your WHERE / JOIN conditions." };
+  const sameOrder = got.rows.every((r, i) => rowsEqual(r, want.rows[i]));
+  if (sameOrder) return { pass: true, message: "Correct — " + want.rows.length + " row(s), exactly right." };
+  const pool = want.rows.slice();
+  let sameSet = true;
+  for (const r of got.rows) {
+    const i = pool.findIndex(w => rowsEqual(r, w));
+    if (i < 0) { sameSet = false; break; }
+    pool.splice(i, 1);
+  }
+  if (sameSet && !ch.orderMatters)
+    return { pass: true, message: "Correct — " + want.rows.length + " row(s). (Row order did not matter here.)" };
+  if (sameSet && ch.orderMatters)
+    return { pass: false, message: "Right rows, wrong order — this level asks for a specific ORDER BY." };
+  return { pass: false, message: "Same shape, but the values differ. Run your query, look at the rows, and compare with the question once more." };
+}
+// CORE-END
+
+// ---------- UI ----------
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function fmtVal(v) {
+  if (v === null || v === undefined) return '<span class="null">NULL</span>';
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number")
+    return esc(Number.isInteger(v) ? String(v) : String(Math.round(v * 1000) / 1000));
+  return esc(v);
+}
+function resultTable(res) {
+  let h = "<table><tr>" + res.columns.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr>";
+  for (const r of res.rows)
+    h += "<tr>" + r.map(v =>
+      '<td class="' + (typeof v === "number" ? "num" : "") + '">' + fmtVal(v) + "</td>").join("") + "</tr>";
+  h += "</table><p class='plain'>" + res.rowCount + " row" + (res.rowCount === 1 ? "" : "s") + " returned.</p>";
+  return h;
+}
+function renderSchema() {
+  document.getElementById("schema-grid").innerHTML = Object.keys(TABLES).map(name => {
+    const t = TABLES[name];
+    const head = t.columns.map(c => "<th>" + esc(c) + "</th>").join("");
+    const body = t.rows.slice(0, 4).map(r =>
+      "<tr>" + r.map(v => '<td class="' + (typeof v === "number" ? "num" : "") + '">' + fmtVal(v) + "</td>").join("") + "</tr>").join("");
+    return '<div class="schema"><h3>' + esc(name) + "</h3><p>" + esc(t.about) +
+      "</p><table><tr>" + head + "</tr>" + body + "</table><p>… " + t.rows.length + " rows in total</p></div>";
+  }).join("");
+}
+function renderExamples() {
+  document.getElementById("example-btns").innerHTML = EXAMPLES.map((e, i) =>
+    '<button onclick="loadExample(' + i + ')">' + esc(e.label) + "</button>").join("");
+}
+function loadExample(i) {
+  document.getElementById("play-sql").value = EXAMPLES[i].sql;
+  runPlayground();
+}
+function runPlayground() {
+  const out = document.getElementById("play-out");
+  try {
+    const res = runQuery(document.getElementById("play-sql").value);
+    out.innerHTML = '<div class="answer">' + resultTable(res) + "</div>";
+  } catch (e) {
+    out.innerHTML = '<div class="bad"><b>Not quite:</b> ' + esc(e.message) + "</div>";
+  }
+}
+function explainPlayground() {
+  const out = document.getElementById("play-out");
+  try {
+    const steps = explainQuery(document.getElementById("play-sql").value);
+    out.innerHTML = '<div class="answer"><div class="big">What the computer does, step by step</div>' +
+      '<ol class="steps">' + steps.map(s =>
+        "<li><b>" + esc(s.title) + ".</b> " + esc(s.body) + "</li>").join("") + "</ol></div>";
+  } catch (e) {
+    out.innerHTML = '<div class="bad"><b>Not quite:</b> ' + esc(e.message) + "</div>";
+  }
+}
+
+let currentLevel = 0;
+let doneLevels = [];
+try {
+  if (typeof localStorage !== "undefined")
+    doneLevels = JSON.parse(localStorage.getItem("adin-sql-dojo-done") || "[]");
+} catch (e) { doneLevels = []; }
+function saveDone() {
+  try {
+    if (typeof localStorage !== "undefined")
+      localStorage.setItem("adin-sql-dojo-done", JSON.stringify(doneLevels));
+  } catch (e) { /* private mode: progress just will not persist */ }
+}
+function renderLevels() {
+  document.getElementById("belt-line").innerHTML =
+    '<span class="chip">Solved <b>' + doneLevels.length + " / " + CHALLENGES.length +
+    '</b></span><span class="chip"><b>' + esc(beltFor(doneLevels.length)) + "</b></span>";
+  document.getElementById("level-btns").innerHTML = CHALLENGES.map((c, i) =>
+    '<button class="' + (i === currentLevel ? "current" : doneLevels.includes(i) ? "done" : "") +
+    '" onclick="pickLevel(' + i + ')">' + (doneLevels.includes(i) ? "✓ " : "") + (i + 1) +
+    ". " + esc(c.title) + "</button>").join("");
+  const ch = CHALLENGES[currentLevel];
+  document.getElementById("level-task").innerHTML =
+    '<div class="answer"><div class="big">Level ' + (currentLevel + 1) + " · " + esc(ch.title) +
+    ' <span class="chip">' + esc(ch.belt) + ' belt</span></div><p class="plain">' + esc(ch.task) + "</p></div>";
+}
+function pickLevel(i) {
+  currentLevel = i;
+  document.getElementById("level-out").innerHTML = "";
+  renderLevels();
+}
+function runLevel() {
+  const out = document.getElementById("level-out");
+  try {
+    const res = runQuery(document.getElementById("level-sql").value);
+    out.innerHTML = '<div class="answer">' + resultTable(res) + "</div>";
+  } catch (e) {
+    out.innerHTML = '<div class="bad"><b>Not quite:</b> ' + esc(e.message) + "</div>";
+  }
+}
+function checkLevel() {
+  const out = document.getElementById("level-out");
+  const sql = document.getElementById("level-sql").value;
+  let verdict;
+  try { verdict = checkChallenge(currentLevel, sql); }
+  catch (e) { verdict = { pass: false, message: e.message }; }
+  let extra = "";
+  try { extra = '<div class="answer">' + resultTable(runQuery(sql)) + "</div>"; } catch (e) { extra = ""; }
+  if (verdict.pass) {
+    if (!doneLevels.includes(currentLevel)) { doneLevels.push(currentLevel); saveDone(); }
+    const nextIdx = CHALLENGES.findIndex((c, i) => !doneLevels.includes(i));
+    out.innerHTML = '<div class="good"><b>✓ ' + esc(verdict.message) + "</b>" +
+      (nextIdx >= 0 ? ' <button onclick="pickLevel(' + nextIdx + ')">Next unsolved level →</button>'
+                    : " All 16 levels done — black belt. 🥋") + "</div>" + extra;
+    renderLevels();
+  } else {
+    out.innerHTML = '<div class="bad"><b>Not yet:</b> ' + esc(verdict.message) + "</div>" + extra;
+  }
+}
+function showHint() {
+  document.getElementById("level-out").innerHTML =
+    '<div class="warn"><b>Hint:</b> ' + esc(CHALLENGES[currentLevel].hint) + "</div>";
+}
+function showSolution() {
+  document.getElementById("level-sql").value = CHALLENGES[currentLevel].solution;
+  document.getElementById("level-out").innerHTML =
+    '<div class="warn">One correct solution is in the box. Read it, run it, then change something and run again — that is where learning happens.</div>';
+}
+function renderCheat() {
+  const rows = [
+    ["SELECT col, …", "Which columns to show. * means all. AS renames: COUNT(*) AS total"],
+    ["FROM table", "Start from this table"],
+    ["JOIN t ON a.id = t.a_id", "Glue matching rows from another table"],
+    ["LEFT JOIN …", "Glue, but keep left rows even with no match (NULLs appear)"],
+    ["WHERE condition", "Keep rows where the condition is true (AND / OR / NOT, IN, BETWEEN, LIKE, IS NULL)"],
+    ["GROUP BY col", "Make one pile per value; aggregates give one number per pile"],
+    ["HAVING condition", "Filter the piles (may use COUNT / AVG …)"],
+    ["ORDER BY col DESC", "Sort. DESC = biggest first, ASC = smallest first (default)"],
+    ["LIMIT n OFFSET m", "Keep n rows after skipping m — always sort first if order matters"]
+  ];
+  document.getElementById("cheat-box").innerHTML =
+    "<table><tr><th>Write</th><th>Meaning</th></tr>" +
+    rows.map(r => "<tr><td><code>" + esc(r[0]) + "</code></td><td>" + esc(r[1]) + "</td></tr>").join("") +
+    "</table><p class='plain'>Doing order: <b>FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</b>.</p>";
+}
+function renderLearn() {
+  document.getElementById("learn-grid").innerHTML = LEARN.map(c =>
+    '<div class="learn-card"><h3>' + esc(c.title) + "</h3><p>" + esc(c.body) + "</p></div>").join("");
+}
+const quizState = {};
+function renderQuiz() {
+  document.getElementById("quiz-box").innerHTML = QUIZ.map((q, i) =>
+    '<div class="quiz-q"><p>' + (i + 1) + ". " + esc(q.q) + '</p><div class="quiz-opts">' +
+    q.opts.map((o, j) =>
+      '<button id="q' + i + "o" + j + '" onclick="quizPick(' + i + "," + j + ')">' + esc(o) + "</button>").join("") +
+    '</div><div class="why" id="why' + i + '"></div></div>').join("");
+}
+function quizPick(i, j) {
+  if (quizState[i] !== undefined) return;
+  quizState[i] = j;
+  const q = QUIZ[i];
+  const right = j === q.answer;
+  document.getElementById("q" + i + "o" + j).className = right ? "right" : "wrong";
+  if (!right) document.getElementById("q" + i + "o" + q.answer).className = "right";
+  document.getElementById("why" + i).textContent = (right ? "✓ " : "✗ ") + q.why;
+  const answered = Object.keys(quizState).length;
+  const score = Object.keys(quizState).filter(k => quizState[k] === QUIZ[k].answer).length;
+  document.getElementById("quiz-score").textContent =
+    "Answered " + answered + " / " + QUIZ.length + " · correct " + score;
+}
+renderSchema();
+renderExamples();
+renderLevels();
+renderCheat();
+renderLearn();
+renderQuiz();
+runPlayground();
+</script>
+</body>
+</html>
